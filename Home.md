@@ -1,6 +1,7 @@
-# Durak — Open Infrastructure for Turkish NLP, ML, and Language Research
+# Durak — Open Infrastructure for Turkish NLP & ML
 
 Durak was created to stop the constant reinvention of basic tools in Turkish NLP, Deep Learning (DL), Machine Learning (ML), and Exploratory Data Analysis (EDA).  
+
 Its goal is to unify these recurring elements — text cleaning, tokenization, stopword and lemmatization utilities, embedding preparation, and corpus analysis — into one coherent, modular, and open-source framework.
 
 Instead of rewriting the same preprocessing or analysis code in every new research project or model pipeline, Durak provides a shared foundation that anyone can extend or adapt for their own work.  
@@ -23,7 +24,7 @@ It’s a **complete foundation for experimentation, modeling, and analysis**, co
 - **Transparency:** Code is open, auditable, and licensed under the **Durak License v1.1**, which protects independent research from corporate appropriation.  
 - **Research Readiness:** Built for reproducibility and language fidelity, with Turkish-specific handling of morphology, diacritics, and suffix boundaries.  
 - **Extendability:** Future modules will support vectorization, embeddings, model wrappers, dataset management, and lightweight ML analysis utilities.  
-- **Community-Driven:** Encourages public forks, shared experiments, and open collaboration within ethical use boundaries.
+- **Community-Driven:** Encourages public forks, shared experiments, and open collaboration within license boundaries.
 
 ---
 
