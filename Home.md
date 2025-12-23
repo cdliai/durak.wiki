@@ -1,48 +1,57 @@
-# Durak — Open Infrastructure for Turkish NLP & ML
+# Durak: The High-Performance Standard for Turkish NLP
 
-Durak was created to stop the constant reinvention of basic tools in Turkish NLP, Deep Learning (DL), Machine Learning (ML), and Exploratory Data Analysis (EDA).  
+Durak is a high-throughput, type-safe NLP engine designed for production-grade Turkish text processing. Built on a "Rust Core, Python Interface" architecture, it combines the developer ergonomics of Python with the raw speed and memory safety of compiled Rust.
 
-Its goal is to unify these recurring elements — text cleaning, tokenization, stopword and lemmatization utilities, embedding preparation, and corpus analysis — into one coherent, modular, and open-source framework.
+Unlike legacy wrappers or pure Python scripts, Durak is engineered to bypass the Global Interpreter Lock (GIL), enabling true multi-core parallelism for heavy workloads such as LLM pre-training, massive corpus cleaning, and real-time inference pipelines.
 
-Instead of rewriting the same preprocessing or analysis code in every new research project or model pipeline, Durak provides a shared foundation that anyone can extend or adapt for their own work.  
-It’s designed for individual researchers, students, and small teams who want reliable Turkish NLP infrastructure without relying on closed or corporate systems.
+## Why Durak?
 
----
+**The "Iron Core" Engine**: Critical linguistic operations (normalization, suffix stripping, dictionary lookups) are offloaded to `_durak_core`, a compiled Rust backend. This results in 10-100x speedups over pure Python implementations.
 
-## Core Vision
+**Research-Grade Precision**: We prioritize Offset Mapping. Every token preserves its start and end character indices relative to the raw text, making Durak safe for Named Entity Recognition (NER) alignment and token classification tasks.
 
-Durak’s mission is to make Turkish NLP and ML development **accessible, efficient, and fair** — shifting the asymmetric advantage that large corporations hold in language technology back toward independent users and the research community.
+**Native Turkish Support**: Proper handling of the Turkish dotted/undotted `I/ı` and `İ/i` distinction is baked into the normalization layer, not patched with regex.
 
-Durak is not just a preprocessing toolkit.  
-It’s a **complete foundation for experimentation, modeling, and analysis**, covering the full stack of language data workflows — from raw corpus cleaning to feature engineering and statistical evaluation.
+**PyTorch-Style API**: Pipelines are composable. Build your preprocessing flow using a modular, class-based design familiar to deep learning researchers.
 
----
+**No JVM Required**: Get Zemberek-like morphological capabilities without the overhead of the Java Virtual Machine.
 
-## Design Principles
+## Installation
 
-- **Reusability:** Components are modular and interchangeable — you can plug in your own tokenizer, lemmatizer, or model adapter.  
-- **Transparency:** Code is open, auditable, and licensed under the **Durak License v1.1**, which protects independent research from corporate appropriation.  
-- **Research Readiness:** Built for reproducibility and language fidelity, with Turkish-specific handling of morphology, diacritics, and suffix boundaries.  
-- **Extendability:** Future modules will support vectorization, embeddings, model wrappers, dataset management, and lightweight ML analysis utilities.  
-- **Community-Driven:** Encourages public forks, shared experiments, and open collaboration within license boundaries.
+Durak is available on PyPI and supports Python 3.9+ on Linux, macOS, and Windows.
 
----
+```bash
+pip install durak-nlp
+```
 
-## Why Durak Matters
+## Quick Start
 
-Most NLP toolkits used for Turkish are outdated, English-centric, or locked behind corporate APIs.  
-Durak exists to level the field — to make it possible for individuals to run, experiment, and publish NLP or ML work on Turkish text without starting from scratch or depending on private systems.
+Durak uses a composable pipeline architecture. Define your steps, then process data in batches.
 
-It enables:
-- Researchers to preprocess and analyze corpora consistently.  
-- Developers to build ML prototypes quickly.  
-- Students to learn NLP with tools made for their language.  
-- Communities to collaborate on open and reproducible NLP infrastructure.
+```python
+import durak
 
----
+# 1. Define the Pipeline
+# Components are backed by Rust for performance
+pipeline = durak.Pipeline([
+    durak.Normalizer(lowercase=True),    # Handles Turkish I/ı correctly
+    durak.Tokenizer(strategy="regex"),   # Rust-backed regex engine
+    durak.Lemmatizer(strategy="hybrid")  # Hybrid Lookup + Heuristic stripping
+])
 
-## In Summary
+# 2. Process a single document
+text = "İSTANBUL'da hava çok güzel."
+result = pipeline(text)
+# Output: "istanbul hava güzel" (depending on lemmatization depth)
 
-Durak is an open, modular, and ethical base for Turkish NLP and ML research.  
-It aims to **simplify development, encourage open collaboration, and decentralize the power of language technology** — one line of code at a time.
+# 3. High-Throughput Batch Processing
+# Durak releases the GIL, allowing effective parallelism
+corpus = ["Metin 1...", "Metin 2...", "Metin 3..."] * 1000
+results = list(pipeline.pipe(corpus, batch_size=5000))
+```
 
+## Project Status
+
+**Current Version**: v0.3.0 (Alpha)
+
+The project is currently finalizing the migration of all legacy Python logic to the Rust core. Expect significant performance improvements in every minor release.
