@@ -1,57 +1,39 @@
-# Deterministic Preprocessing for Reproducible Science
+# Source spans and reproducible Turkish NLP
 
-In the era of Large Language Models (LLMs) and Transformer-based architectures, text preprocessing is no longer just "cleaning"—it is a critical stage of the data pipeline that directly impacts model performance and reproducibility.
+A search system may need `ığdır` for matching and `IĞDIR` for display. Durak can produce the matching token while retaining character positions in the string supplied to the tokenizer.
 
-Durak is designed to solve the Destructive Normalization Problem common in older Turkish NLP tools.
-
-## The Problem: Destructive Normalization
-
-Many NLP libraries treat text processing as a one-way street: `Input String -> Cleaned String`. During this process, information regarding the original structure is lost.
-
-**Normalization drift**: If a library removes double spaces or strips punctuation without tracking changes, the labels in your NER dataset (e.g., "Person entity starts at char 45") become invalid.
-
-**Linguistic noise**: Regex-based lowercasing often corrupts Turkish data (e.g., `DIYARBAKIR` becoming `diyarbakir` instead of `diyarbakır`), introducing noise into the vocabulary embedding space.
-
-## The Durak Solution: Offset Mapping & Rust Correctness
-
-Durak adopts the design philosophy found in modern tokenizers (like Hugging Face `tokenizers`) to ensure data integrity.
-
-### 1. Character-Accurate Offset Mapping
-
-The Rust backend's `tokenize_with_offsets` function returns tokens alongside their exact start and end byte/character positions in the original raw text.
+## Keep the source
 
 ```python
-# Rust backend ensures these indices are accurate to the byte level
-[
-    ("İstanbul", 0, 8), 
-    ("geldi", 9, 14)
-]
+from durak import tokenize_with_normalized_offsets, tokenize_with_offsets
+
+raw = "İğne  IĞDIR!"
+for original, start, end in tokenize_with_offsets(raw):
+    assert raw[start:end] == original
+
+match, start, end = tokenize_with_normalized_offsets(raw)[1]
+assert (match, start, end) == ("ığdır", 6, 11)
+assert raw[start:end] == "IĞDIR"
 ```
 
-This feature is essential for:
+The end is exclusive. Offsets count Python characters. If you strip HTML, remove URLs or collapse spaces before tokenizing, offsets refer to that edited string. Keep the original text separately when cleaning for another task.
 
-- **NER & Span Labeling**: Aligning tags from a raw dataset to tokenized inputs without misalignment errors.
-- **Question Answering**: Mapping answer spans back to the original context.
+## Check the baseline
 
-### 2. Deterministic Normalization
+The [Durak brand mention benchmark](https://github.com/cdliai/durak/tree/main/benchmarks/brand_mentions) contains 26 synthetic cases. It compares casing methods with the same candidate windows. On these inputs Turkish-aware Python and Durak both find 15 correct spans, add one false positive and miss two. The common noun `turna` illustrates why spelling alone can produce a false positive for the brand `Turna`.
 
-We utilize the `fast_normalize` Rust implementation to guarantee standard Unicode Normalization Forms (NFC) and locale-aware case folding. This ensures that `İ` maps to `i` and `I` maps to `ı` consistently across operating systems and Python versions, eliminating "vocabulary split" issues where the same word appears as two different tokens due to encoding inconsistencies.
+Run `python benchmarks/brand_mentions/evaluate.py` from a checkout with Durak installed. Inspect missed and extra spans. An estimate for a real application requires independently labeled data from that setting.
 
-### 3. Reproducibility
+## Record an experiment
 
-By compiling resources (stopword lists, suffix rules) directly into the library binary or managing them via strict versioning, Durak eliminates "environment drift." A pipeline run on a local laptop yields the exact same token stream as a run on a cloud training cluster.
+```python
+from durak import get_build_info, get_resource_info
 
-## Citing Durak
-
-If you use Durak in your academic work or research, please cite the following:
-
-```bibtex
-@software{karagoz2025durak,
-  author = {Karagöz, Fatih Burak},
-  title = {Durak: Turkish NLP Toolkit},
-  version = {0.3.0},
-  year = {2025},
-  url = {https://github.com/fbkaragoz/durak},
-  doi = {10.5281/zenodo.17477942}
-}
+package = get_build_info()
+resources = get_resource_info()
+print(package["durak_version"], resources["stopwords_base"]["checksum"])
 ```
+
+Save the package hash or Git revision, Python version, text encoding, resource digests, cleaning steps, model or matching method and evaluation data version. The package's `build_date` records the resource manifest timestamp. The [lemma evaluation](https://github.com/cdliai/durak/tree/main/resources/tr/lemmas/eval) separates dictionary regression examples from unseen surface forms. Neither set estimates accuracy for all Turkish text.
+
+[Cite Durak](https://github.com/cdliai/durak/blob/main/CITATION.cff) · [Reproducibility guide](https://github.com/cdliai/durak/blob/main/docs/REPRODUCIBILITY.md) · [CDLI](https://cdli.ai)

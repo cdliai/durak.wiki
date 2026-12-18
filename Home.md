@@ -1,57 +1,45 @@
-# Durak: The High-Performance Standard for Turkish NLP
+# Durak · Turkish NLP in Python and Rust
 
-Durak is a high-throughput, type-safe NLP engine designed for production-grade Turkish text processing. Built on a "Rust Core, Python Interface" architecture, it combines the developer ergonomics of Python with the raw speed and memory safety of compiled Rust.
+[Durak](https://github.com/cdliai/durak) is an open-source project from [CDLI](https://cdli.ai) for preparing Turkish text. Use it to preserve source positions during annotation, handle dotted and dotless I in search, and compare word forms using a small dictionary and suffix rules. Text processing runs locally.
 
-Unlike legacy wrappers or pure Python scripts, Durak is engineered to bypass the Global Interpreter Lock (GIL), enabling true multi-core parallelism for heavy workloads such as LLM pre-training, massive corpus cleaning, and real-time inference pipelines.
+[**Türkçe başlangıç**](https://github.com/cdliai/durak/wiki/Turkce) · [Install from PyPI](https://pypi.org/project/durak-nlp/) · [Source](https://github.com/cdliai/durak) · [CDLI](https://cdli.ai)
 
-## Why Durak?
+## Try it with the published package
 
-**The "Iron Core" Engine**: Critical linguistic operations (normalization, suffix stripping, dictionary lookups) are offloaded to `_durak_core`, a compiled Rust backend. This results in 10-100x speedups over pure Python implementations.
+Use Python 3.9 or later. In a macOS or Linux terminal, run these commands in the same shell.
 
-**Research-Grade Precision**: We prioritize Offset Mapping. Every token preserves its start and end character indices relative to the raw text, making Durak safe for Named Entity Recognition (NER) alignment and token classification tasks.
-
-**Native Turkish Support**: Proper handling of the Turkish dotted/undotted `I/ı` and `İ/i` distinction is baked into the normalization layer, not patched with regex.
-
-**PyTorch-Style API**: Pipelines are composable. Build your preprocessing flow using a modular, class-based design familiar to deep learning researchers.
-
-**No JVM Required**: Get Zemberek-like morphological capabilities without the overhead of the Java Virtual Machine.
-
-## Installation
-
-Durak is available on PyPI and supports Python 3.9+ on Linux, macOS, and Windows.
-
-```bash
-pip install durak-nlp
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade durak-nlp
+durak version
 ```
 
-## Quick Start
-
-Durak uses a composable pipeline architecture. Define your steps, then process data in batches.
+The distribution is `durak-nlp`. The Python import and terminal command are both `durak`.
 
 ```python
-import durak
+from durak import Lemmatizer, Normalizer, tokenize_with_normalized_offsets
 
-# 1. Define the Pipeline
-# Components are backed by Rust for performance
-pipeline = durak.Pipeline([
-    durak.Normalizer(lowercase=True),    # Handles Turkish I/ı correctly
-    durak.Tokenizer(strategy="regex"),   # Rust-backed regex engine
-    durak.Lemmatizer(strategy="hybrid")  # Hybrid Lookup + Heuristic stripping
-])
+assert Normalizer()("IĞDIR İZMİR") == "ığdır izmir"
+assert Lemmatizer(strategy="lookup")("kitaplar") == "kitap"
 
-# 2. Process a single document
-text = "İSTANBUL'da hava çok güzel."
-result = pipeline(text)
-# Output: "istanbul hava güzel" (depending on lemmatization depth)
-
-# 3. High-Throughput Batch Processing
-# Durak releases the GIL, allowing effective parallelism
-corpus = ["Metin 1...", "Metin 2...", "Metin 3..."] * 1000
-results = list(pipeline.pipe(corpus, batch_size=5000))
+raw = "İğne  IĞDIR!"
+token, start, end = tokenize_with_normalized_offsets(raw)[1]
+assert (token, raw[start:end]) == ("ığdır", "IĞDIR")
 ```
 
-## Project Status
+## Choose a workflow
 
-**Current Version**: v0.3.0 (Alpha)
+| Goal | Guide |
+| --- | --- |
+| Highlight a search result without losing original spelling | [Source spans and reproducibility](https://github.com/cdliai/durak/wiki/Research-Alignment) |
+| Build a token pipeline for Turkish text | [Türkçe örnekler](https://github.com/cdliai/durak/wiki/Turkce) |
+| Choose dictionary lookup or suffix rules | [Lemmatizer design](https://github.com/cdliai/durak/blob/main/docs/design/lemmatizer.md) |
+| Understand what belongs in Durak | [Project scope](https://github.com/cdliai/durak/blob/main/docs/ROADMAP.md) |
+| Contribute a correction | [Contributing](https://github.com/cdliai/durak/blob/main/CONTRIBUTING.md) · [Issues](https://github.com/cdliai/durak/issues) |
 
-The project is currently finalizing the migration of all legacy Python logic to the Rust core. Expect significant performance improvements in every minor release.
+## Release and development
+
+The examples above work with [0.4.1](https://pypi.org/project/durak-nlp/0.4.1/). Turkish syllabification, per-instance lemma caching and emoji sentiment labels were added to `main` after that release. See [changes by version](https://github.com/cdliai/durak/blob/main/CHANGELOG.md) before using a development example.
+
+For research, use the [citation record](https://github.com/cdliai/durak/blob/main/CITATION.cff) and include the exact version or commit. [Durak on Zenodo](https://doi.org/10.5281/zenodo.17477942) · [CDLI on GitHub](https://github.com/cdliai)
