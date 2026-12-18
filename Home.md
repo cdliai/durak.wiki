@@ -53,6 +53,6 @@ assert lemma("kitaplarımda") == "kitap"
 
 ## Contribute a Turkish example
 
-Try a word whose suffix or syllable boundary is easy to get wrong. Include the input, expected output, Durak version and a test. If a coding agent helped, review the change and record the tests you ran. See [the evaluation cases](https://github.com/cdliai/durak/tree/v0.5.0/resources/tr/lemmas/eval) and [the people behind Durak](https://cdli.ai/en/open-source#contributors).
+Try a word whose suffix or syllable boundary is easy to get wrong. Include the input, expected output, Durak version and a test. If a coding agent helped, review the change and record the tests you ran. See [the evaluation cases](https://github.com/cdliai/durak/tree/v0.5.0/resources/tr/lemmas/eval) and [the people behind Durak](https://cdli.ai/en/open-source/contributors).
 
 For research, use the [citation record](https://github.com/cdliai/durak/blob/main/CITATION.cff) and include the exact version or commit. [Durak on Zenodo](https://doi.org/10.5281/zenodo.17477942) · [CDLI on GitHub](https://github.com/cdliai)

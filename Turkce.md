@@ -62,6 +62,6 @@ Sözlük ve ek kuralları da değişti. Önceki sürümle karşılaştırmak iç
 
 Bir hata bildirirken kısa bir girdi, aldığınız sonuç, beklediğiniz sonuç ve `durak version` çıktısını ekleyin. Özel verilerinizi paylaşmadan aynı hatayı gösteren bir örnek hazırlayın.
 
-Bir ekin veya hece sınırının yanlış belirlendiği kısa bir örnekle başlayabilirsiniz. [Ölçüm kümesinde](https://github.com/cdliai/durak/tree/v0.5.0/resources/tr/lemmas/eval) aynı örnek var mı kontrol edin. Bir kodlama ajanıyla çalışıyorsanız değişikliği gözden geçirin ve çalıştırdığınız testleri belirtin. [Katkı verenlerin çalışmalarını inceleyin](https://cdli.ai/acik-kaynak#katki-verenler).
+Bir ekin veya hece sınırının yanlış belirlendiği kısa bir örnekle başlayabilirsiniz. [Ölçüm kümesinde](https://github.com/cdliai/durak/tree/v0.5.0/resources/tr/lemmas/eval) aynı örnek var mı kontrol edin. Bir kodlama ajanıyla çalışıyorsanız değişikliği gözden geçirin ve çalıştırdığınız testleri belirtin. [Katkı verenlerin çalışmalarını inceleyin](https://cdli.ai/acik-kaynak/katki-verenler).
 
 [Hata bildirin](https://github.com/cdliai/durak/issues) · [Proje kapsamı](https://github.com/cdliai/durak/blob/main/docs/ROADMAP.md) · [Araştırma örneği](https://github.com/cdliai/durak/wiki/Research-Alignment) · [CDLI açık kaynak projeleri](https://cdli.ai/acik-kaynak)
